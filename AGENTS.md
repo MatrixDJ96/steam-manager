@@ -5,18 +5,26 @@
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev,build]"       # dev: the pytest stack; build: PyInstaller
+pytest                              # full suite, hermetic
 ```
 
 CI (`.github/workflows/ci.yml`) runs `pytest` on Python 3.11, 3.12 and 3.13 for pushes and
 pull requests to `main`. `scripts/build.sh` activates `.venv` unless a venv is already active.
 
+## Layout
+
+- `tests/conftest.py`: the `fake_steam` fixture, a synthetic Steam tree under `tmp_path`.
+
 ## Conventions
 
+- A new VDF reader looks keys up case-insensitively (`io/_vdf_util.ci_get()`): Steam writes
+  `Apps` or `apps` depending on the install.
 - A version bump changes `pyproject.toml` `[project] version` and `__version__` in
-  `src/steam_manager/__init__.py` together: no test compares the two.
+  `src/steam_manager/__init__.py` together: `tests/test_smoke.py` fails when they differ.
 - A `requires-python` change updates the Python matrix in `.github/workflows/ci.yml`.
 
 ## Docs
 
 - [README.md](README.md): what the program is and is not.
+- [docs/architecture.md](docs/architecture.md): where the data comes from.
 - [docs/development.md](docs/development.md): the environment and the project's procedures.

@@ -5,6 +5,7 @@ How to work on `steam-manager`.
 ## Contents
 
 - Set up the environment
+- Run the tests
 
 ## Set up the environment
 
@@ -16,3 +17,13 @@ pip install -e ".[dev,build]"
 ```
 
 `dev` brings pytest, `build` PyInstaller.
+
+## Run the tests
+
+```bash
+pytest                  # everything
+```
+
+- No test touches the real Steam: the `fake_steam` fixture in `tests/conftest.py` builds an
+  install in a temporary directory from the files in `tests/fixtures/`.
+- CI runs everything on Python 3.11, 3.12 and 3.13, on pushes and pull requests to `main`.

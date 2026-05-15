@@ -22,6 +22,7 @@ a time.
 
 ## Documentation
 
+- [Architecture](docs/architecture.md): how the code is organised, and why.
 - [Development](docs/development.md): how to work on the code.
 
 ## License
