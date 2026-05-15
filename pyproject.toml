@@ -1,0 +1,54 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "steam-manager"
+version = "1.2.0"
+description = "CLI to audit and apply policies on a local Steam library"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Mattia Rombi" }]
+dependencies = [
+    # typer 0.26 vendors its own Click (`typer._click`); the CLI uses only
+    # Typer's public API and its own Rich help. <1 caps the next major.
+    "typer >= 0.26, < 1",
+    # textual 8.x requires rich >= 14.2.
+    "rich >= 14.2",
+    "vdf >= 3.4",
+    "questionary >= 2.0",
+    "tomlkit >= 0.13",
+    # Textual TUIs for `config` and `scopebuddy` (cli/tui/). <9 caps the next
+    # major, mirroring the typer pinning discipline.
+    "textual >= 8.2, < 9",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest >= 8",
+    "pytest-cov",
+    "pytest-asyncio",
+]
+build = [
+    "pyinstaller >= 6.0",
+]
+
+[project.scripts]
+steam-manager = "steam_manager.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/steam_manager"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra -q"
+asyncio_mode = "auto"
+markers = [
+    "tui: Textual Pilot interaction tests (slow lane; run `-m 'not tui'` to skip)",
+]
+
+[tool.coverage.run]
+source = ["steam_manager"]
+
+[tool.coverage.report]
+show_missing = true

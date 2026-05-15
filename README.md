@@ -1,5 +1,6 @@
 # steam-manager
 
+[![CI](https://github.com/MatrixDJ96/steam-manager/actions/workflows/ci.yml/badge.svg)](https://github.com/MatrixDJ96/steam-manager/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/MatrixDJ96/steam-manager)](https://github.com/MatrixDJ96/steam-manager/releases/latest)
 [![License](https://img.shields.io/github/license/MatrixDJ96/steam-manager)](LICENSE)
 
