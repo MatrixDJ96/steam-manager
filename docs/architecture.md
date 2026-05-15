@@ -6,6 +6,7 @@ How the code of `steam-manager` is organised and why, for people who change it.
 
 - Reconciliation
 - Finding games and tools
+- Writes and backups
 
 ## Reconciliation
 
@@ -32,3 +33,19 @@ therefore cannot disagree with the write that follows.
   filtered out of the pickers.
 - Text VDF goes through the `vdf` package. Section names are looked up with
   `io/_vdf_util.ci_get()`, since their case varies between installs.
+
+## Writes and backups
+
+Steam keeps `config.vdf`, `localconfig.vdf` and `shortcuts.vdf` in memory and rewrites them on
+exit, which would undo an edit made while it runs. `cli/_steam_guard.check_steam_closed()` stops
+the commands that write them.
+
+Every destructive command first calls `cli/_checkpoint.make_checkpoint()`, the one place that
+builds the manifest, since `restore` finds its way by those fields. The archive is written to a
+temporary file and renamed, so an interrupted backup leaves no partial archive.
+
+The manifest does not store the changes a command made. `restore` extracts the archive into a
+temporary directory and compares it with the files on disk
+(`cli/_restore_diff.compute_restore_diff()`), which stays right when something else wrote them
+since. The backup `restore` takes does no pruning, because pruning could delete the archive being
+restored.
