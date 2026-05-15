@@ -34,6 +34,8 @@ pull requests to `main`. `scripts/build.sh` activates `.venv` unless a venv is a
 
 - Typer 0.26 and later vendor their own Click: import nothing from `click` and touch no
   private Typer name (`typer._click`, `_`-prefixed helpers).
+- `shortcuts.vdf` is binary VDF with explicit int/string types (`io/shortcuts_vdf.py`); text
+  VDF drops them, which is why `shortcuts edit` round-trips through JSON.
 
 ## Docs
 

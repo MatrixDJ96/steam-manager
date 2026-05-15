@@ -49,3 +49,7 @@ temporary directory and compares it with the files on disk
 (`cli/_restore_diff.compute_restore_diff()`), which stays right when something else wrote them
 since. The backup `restore` takes does no pruning, because pruning could delete the archive being
 restored.
+
+`shortcuts.vdf` is binary, and each value in it has an explicit type. `shortcuts edit` goes
+through JSON because it keeps numbers and strings apart, where text VDF would lose the
+difference.
