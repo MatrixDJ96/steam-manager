@@ -13,6 +13,7 @@ tests, build and release.
 - The ScopeBuddy dashboard
 - Writes and backups
 - Command line
+- Self-update
 
 ## Reconciliation
 
@@ -120,3 +121,17 @@ command module can import it without importing the package that imports the comm
 Typer 0.26 and later carry their own copy of Click. The code imports nothing from `click` and
 uses no private Typer name; `main()` sets the public `typer.rich_utils.MAX_WIDTH` alone, to limit
 the width of the help.
+
+## Self-update
+
+`update` reads the latest release from the GitHub API, then downloads `scripts/install.sh` at
+that release's tag and runs it: the download, the checksum and the atomic replacement live in one
+script, shared with a first install. Taking the script from the tag and not from `main` keeps a
+later commit from changing what an update runs. The trust rests on TLS and on the GitHub account;
+the script then checks the binary against the published SHA-256.
+
+After an update `main()` imports nothing more: a PyInstaller binary loads its modules from its own
+file, and the installer has just replaced it.
+
+`cli/_update_check.py` prints the notice of a newer release. It asks GitHub at most once every 24
+hours, with a two-second timeout, and ignores every error.

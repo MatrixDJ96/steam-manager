@@ -12,6 +12,7 @@ Steam library on Linux. Every key, option and exit code is listed in the
 - Library: check for drift in a script · choose the Steam account · roll back a write · edit
   non-Steam shortcuts
 - ScopeBuddy: create the missing configs · manage the configs on screen
+- Installation: install a specific version · install into another directory · update
 
 ## Set one Proton for every game
 
@@ -200,3 +201,33 @@ steam-manager scopebuddy
 
 An orphaned config is one whose game is not installed. A `<name>.local.conf` gets a row only
 when its `<name>.conf` is missing.
+
+## Install a specific version
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/MatrixDJ96/steam-manager/main/scripts/install.sh \
+    | STEAM_MANAGER_VERSION=v1.2.0 bash
+```
+
+Put the variable before `bash`, which runs the installer: before `curl` it has no effect and
+the latest version is installed.
+
+## Install into another directory
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/MatrixDJ96/steam-manager/main/scripts/install.sh \
+    | STEAM_MANAGER_INSTALL_DIR="$HOME/bin" bash
+```
+
+## Update
+
+```bash
+steam-manager update --check    # is there a newer release?
+steam-manager update            # show its notes, ask, then install it
+```
+
+`--yes` skips the question and `--force` reinstalls the current version. A copy installed from
+source is updated with `git pull`.
+
+When a newer release exists, the other commands say so on stderr. To silence the notice, set
+`STEAM_MANAGER_NO_UPDATE_NOTIFIER=1`.

@@ -276,6 +276,12 @@ The manifest has these fields:
 An unknown value in `STEAM_MANAGER_CONFIG_UI` or `STEAM_MANAGER_SCB_UI` is ignored. `NO_COLOR`
 does not reach the messages of `config get`, `set` and `unset`, nor the wizard's header.
 
+The installer (`scripts/install.sh`) reads three variables of its own:
+
+- `STEAM_MANAGER_VERSION`: release tag to install, instead of the latest.
+- `STEAM_MANAGER_INSTALL_DIR`: destination, instead of `~/.local/bin`.
+- `STEAM_MANAGER_QUIET`: `1` hides the closing hints; `update` sets it.
+
 ## Terminal output
 
 - In the tables of `list` and `scopebuddy observe`, the AppID links to the game's `compatdata`

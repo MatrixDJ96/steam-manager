@@ -26,6 +26,7 @@ $ steam-manager diff
 ## Contents
 
 - Features
+- Install
 - First run
 - Limits
 - Documentation
@@ -40,6 +41,23 @@ $ steam-manager diff
 - [ScopeBuddy](https://github.com/OpenGamingCollective/ScopeBuddy) per-game configs: which are missing,
   which are orphaned, and a dashboard to create and delete them.
 - Non-Steam shortcuts (the binary `shortcuts.vdf`) edited as JSON.
+
+## Install
+
+Linux x86_64 with `curl` or `wget`. The binary is self-contained (~27 MB): it needs neither
+Python nor `pip`.
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/MatrixDJ96/steam-manager/main/scripts/install.sh | bash
+```
+
+```bash
+wget -qO- https://raw.githubusercontent.com/MatrixDJ96/steam-manager/main/scripts/install.sh | bash
+```
+
+The installer verifies the published SHA-256, puts the binary in `~/.local/bin/` and prints the
+line to add to the shell profile when that directory is not on `PATH`. To uninstall:
+`rm ~/.local/bin/steam-manager`.
 
 ## First run
 

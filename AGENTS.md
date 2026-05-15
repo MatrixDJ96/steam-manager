@@ -79,7 +79,7 @@ pull requests to `main`. `scripts/build.sh` activates `.venv` unless a venv is a
 
 ## Docs
 
-- [README.md](README.md): what the program is and is not.
+- [README.md](README.md): what the program does, install, first run.
 - [docs/how-to.md](docs/how-to.md): one recipe per task; a new user workflow gets its recipe here.
 - [docs/reference.md](docs/reference.md): policy schema, commands, keys, exit codes, backup
   format, environment variables; every user-visible flag or variable is documented here.
