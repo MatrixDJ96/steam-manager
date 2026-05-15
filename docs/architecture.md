@@ -1,14 +1,18 @@
 # Architecture
 
-How the code of `steam-manager` is organised and why, for people who change it.
+How the code of `steam-manager` is organised and why, for people who change it. The
+[reference](reference.md) describes the behaviour users see; [Development](development.md) covers
+tests, build and release.
 
 ## Contents
 
 - Reconciliation
+- Layers
 - Finding games and tools
 - The two interfaces of `config`
 - The ScopeBuddy dashboard
 - Writes and backups
+- Command line
 
 ## Reconciliation
 
@@ -19,6 +23,32 @@ actual one is on disk, in Steam's own files.
 `cli/_drift.compute_drift()` returns the difference as a list of changes, and three commands use
 that list: `list` marks the rows it touches, `diff` prints it, `apply` writes it. A preview
 therefore cannot disagree with the write that follows.
+
+## Layers
+
+Dependencies point downward only:
+
+```text
+cli/tui/                              Textual screens
+cli/*_cmd.py                          one module per command or command group
+cli/_*.py                             helpers the commands share
+render.py  policy.py  safety.py       tables and prompts, policy engine, Steam process probe
+io/                                   files, GitHub releases
+models.py                             dataclasses shared by every layer
+```
+
+`tests/test_architecture.py` reads the imports of every module and fails when one of these rules
+is broken:
+
+- `io/` imports nothing from `cli/`, `render`, `policy` or `safety`.
+- `policy.py` imports nothing from `cli/`, `io/` or `render`; `safety.py` nothing from those three
+  or from `policy`.
+- `render.py` imports no project module but `models`; `models.py` imports none at all.
+- `cli/` uses the public names of `io/`; `io/_vdf_util` is the one private module it may import.
+- `cli/_wizard_core.py` and `cli/_scb_core.py` import neither `render`, `_drift` and `_targets`
+  nor questionary and Textual, so their logic is tested without a terminal.
+- Only `cli/tui/` imports `textual`, and nothing outside it imports `cli.tui` at module level, so
+  the other commands start without loading Textual.
 
 ## Finding games and tools
 
@@ -68,7 +98,8 @@ the commands that write them.
 
 Every destructive command first calls `cli/_checkpoint.make_checkpoint()`, the one place that
 builds the manifest, since `restore` finds its way by those fields. The archive is written to a
-temporary file and renamed, so an interrupted backup leaves no partial archive.
+temporary file and renamed, so an interrupted backup leaves no partial archive. The format is in
+the [reference](reference.md#backup-archives).
 
 The manifest does not store the changes a command made. `restore` extracts the archive into a
 temporary directory and compares it with the files on disk
@@ -79,3 +110,13 @@ restored.
 `shortcuts.vdf` is binary, and each value in it has an explicit type. `shortcuts edit` goes
 through JSON because it keeps numbers and strings apart, where text VDF would lose the
 difference.
+
+## Command line
+
+Each module in `cli/` registers its command when it is imported, and `cli/__init__.py` imports
+them in the order `--help` shows them. `cli/app.py` holds the Typer object apart, so that a
+command module can import it without importing the package that imports the command.
+
+Typer 0.26 and later carry their own copy of Click. The code imports nothing from `click` and
+uses no private Typer name; `main()` sets the public `typer.rich_utils.MAX_WIDTH` alone, to limit
+the width of the help.
