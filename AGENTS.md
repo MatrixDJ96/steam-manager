@@ -13,6 +13,8 @@ pull requests to `main`. `scripts/build.sh` activates `.venv` unless a venv is a
 
 ## Layout
 
+- `src/steam_manager/io/`: VDF, policy TOML, backup, ScopeBuddy and compat-tool file I/O and
+  the GitHub releases client, no Typer or Rich.
 - `src/steam_manager/{models,policy,safety,render}.py`: shared dataclasses, the policy merge
   engine, the Steam pid probe, the shared Rich tables, messages and questionary prompts.
 - `src/steam_manager/policies.toml`: the factory policy, bundled as package data.
@@ -25,6 +27,11 @@ pull requests to `main`. `scripts/build.sh` activates `.venv` unless a venv is a
 - A version bump changes `pyproject.toml` `[project] version` and `__version__` in
   `src/steam_manager/__init__.py` together: `tests/test_smoke.py` fails when they differ.
 - A `requires-python` change updates the Python matrix in `.github/workflows/ci.yml`.
+
+## Gotchas
+
+- Typer 0.26 and later vendor their own Click: import nothing from `click` and touch no
+  private Typer name (`typer._click`, `_`-prefixed helpers).
 
 ## Docs
 
