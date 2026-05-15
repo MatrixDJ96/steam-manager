@@ -36,5 +36,6 @@ pull requests to `main`. `scripts/build.sh` activates `.venv` unless a venv is a
 ## Docs
 
 - [README.md](README.md): what the program is and is not.
-- [docs/architecture.md](docs/architecture.md): where the data comes from.
+- [docs/architecture.md](docs/architecture.md): layers, data flow and the reason for each
+  choice; read it before moving code between modules.
 - [docs/development.md](docs/development.md): the environment and the project's procedures.

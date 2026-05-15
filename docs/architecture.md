@@ -4,7 +4,18 @@ How the code of `steam-manager` is organised and why, for people who change it.
 
 ## Contents
 
+- Reconciliation
 - Finding games and tools
+
+## Reconciliation
+
+The program compares two states. The desired one is the policy: `policy.load()` merges the
+factory `policies.toml` with the user's, and `policy.resolve()` gives the values for one app. The
+actual one is on disk, in Steam's own files.
+
+`cli/_drift.compute_drift()` returns the difference as a list of changes, and three commands use
+that list: `list` marks the rows it touches, `diff` prints it, `apply` writes it. A preview
+therefore cannot disagree with the write that follows.
 
 ## Finding games and tools
 
