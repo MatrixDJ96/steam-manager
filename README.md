@@ -11,6 +11,7 @@ a time.
 ## Contents
 
 - Limits
+- Documentation
 - License
 
 ## Limits
@@ -18,6 +19,10 @@ a time.
 - It never launches games, never signs in, and never talks to Steam's servers. Its only network
   access is to GitHub, for its own updates.
 - It never modifies game files, saves or `appmanifest_*.acf`.
+
+## Documentation
+
+- [Development](docs/development.md): how to work on the code.
 
 ## License
 
