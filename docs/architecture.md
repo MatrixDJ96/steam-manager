@@ -7,6 +7,7 @@ How the code of `steam-manager` is organised and why, for people who change it.
 - Reconciliation
 - Finding games and tools
 - The two interfaces of `config`
+- The ScopeBuddy dashboard
 - Writes and backups
 
 ## Reconciliation
@@ -52,6 +53,12 @@ questionary with it. The full-screen editor computes it in a background thread i
 
 `cli/_config_entry.py` chooses the interface. Without a terminal, or when Textual fails to start,
 it prints the scriptable commands and exits 2.
+
+## The ScopeBuddy dashboard
+
+It has the same split. `cli/_scb_core.load_rows()` turns games, launch options and config files
+into rows, each `active`, `missing`, `inactive` or `orphan`; `cli/tui/scb_app.py` shows them and
+reloads them from disk after every action, so the screen never drifts from the files.
 
 ## Writes and backups
 
