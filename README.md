@@ -87,7 +87,7 @@ write.
 - [How-to guide](docs/how-to.md): a recipe per task.
 - [Reference](docs/reference.md): policy schema, commands, exit codes, environment variables.
 - [Architecture](docs/architecture.md): how the code is organised, and why.
-- [Development](docs/development.md): how to work on the code.
+- [Development](docs/development.md): environment, tests, build and release.
 
 ## License
 

@@ -1,6 +1,7 @@
 # Development
 
-How to work on `steam-manager`.
+How to work on `steam-manager`: environment, tests, build and release. The layers and the reasons
+behind them are in [Architecture](architecture.md).
 
 ## Contents
 
@@ -8,6 +9,7 @@ How to work on `steam-manager`.
 - Run the tests
 - Try a command without touching Steam
 - Build the binary
+- Publish a release
 
 ## Set up the environment
 
@@ -62,3 +64,19 @@ The scratch Steam root needs a copy of `steamapps/libraryfolders.vdf`, `config/`
   `Tab`, `TabPane` or `MarkdownViewer` fails in the binary alone (measured 2026-12-16 with
   PyInstaller 6.22.3 and Textual 8.2.8).
 - `--hidden-import` for `vdf`, `questionary`, `tomlkit` and `platformdirs`.
+
+## Publish a release
+
+1. Set the same version in `pyproject.toml` and in `src/steam_manager/__init__.py`.
+2. Merge into `main` and wait for CI.
+3. Build and check the binary, as above.
+4. Tag the commit and push the tag.
+5. Publish, with the release notes in a file:
+
+   ```bash
+   ./scripts/release.sh v1.2.0 --notes-file notes.md
+   ```
+
+The script attaches the binary and its checksum, and appends an «Install» section that pins the
+release's own version; notes that already have one are refused. `--draft` leaves the release
+unpublished.

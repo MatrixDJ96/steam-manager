@@ -76,6 +76,8 @@ pull requests to `main`. `scripts/build.sh` activates `.venv` unless a venv is a
   a scratch tree, or stay on `list`, `diff` and `scopebuddy observe`.
 - `config set`, `config unset` and the `config` editor's save and reset write or delete the
   user policy: without the owner's go, point `STEAM_MANAGER_USER_POLICY` at a scratch file.
+- `scripts/release.sh` publishes a GitHub release that `scripts/install.sh` serves as the
+  latest: it needs the owner's go; `--draft` creates it unpublished.
 
 ## Docs
 
@@ -85,4 +87,4 @@ pull requests to `main`. `scripts/build.sh` activates `.venv` unless a venv is a
   format, environment variables; every user-visible flag or variable is documented here.
 - [docs/architecture.md](docs/architecture.md): layers, data flow and the reason for each
   choice; read it before moving code between modules.
-- [docs/development.md](docs/development.md): the environment and the project's procedures.
+- [docs/development.md](docs/development.md): tests, build and release procedures.
