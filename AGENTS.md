@@ -6,6 +6,7 @@
 python3 -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev,build]"       # dev: the pytest stack; build: PyInstaller
 pytest                              # full suite, hermetic
+pytest -m "not tui"                 # fast lane: skips the Textual Pilot tests
 ```
 
 CI (`.github/workflows/ci.yml`) runs `pytest` on Python 3.11, 3.12 and 3.13 for pushes and
@@ -26,12 +27,17 @@ pull requests to `main`. `scripts/build.sh` activates `.venv` unless a venv is a
   with its own `trigger`, never a hand-built manifest: `restore` reads that one schema.
 - A new VDF reader looks keys up case-insensitively (`io/_vdf_util.ci_get()`): Steam writes
   `Apps` or `apps` depending on the install.
+- A dependency PyInstaller cannot trace is declared in `scripts/build.sh` with
+  `--hidden-import` or `--collect-submodules`, as the lazy `textual.widgets` modules are.
 - A version bump changes `pyproject.toml` `[project] version` and `__version__` in
   `src/steam_manager/__init__.py` together: `tests/test_smoke.py` fails when they differ.
 - A `requires-python` change updates the Python matrix in `.github/workflows/ci.yml`.
 
 ## Gotchas
 
+- Without `--collect-submodules textual` in `scripts/build.sh`, importing `Tab`, `TabPane` or
+  `MarkdownViewer` from `textual.widgets` fails only in the frozen binary: their loader
+  modules are not traced. Keep the flag.
 - Typer 0.26 and later vendor their own Click: import nothing from `click` and touch no
   private Typer name (`typer._click`, `_`-prefixed helpers).
 - `shortcuts.vdf` is binary VDF with explicit int/string types (`io/shortcuts_vdf.py`); text

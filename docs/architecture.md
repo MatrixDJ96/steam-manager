@@ -6,6 +6,7 @@ How the code of `steam-manager` is organised and why, for people who change it.
 
 - Reconciliation
 - Finding games and tools
+- The two interfaces of `config`
 - Writes and backups
 
 ## Reconciliation
@@ -33,6 +34,24 @@ therefore cannot disagree with the write that follows.
   filtered out of the pickers.
 - Text VDF goes through the `vdf` package. Section names are looked up with
   `io/_vdf_util.ci_get()`, since their case varies between installs.
+
+## The two interfaces of `config`
+
+The full-screen editor (`cli/tui/app.py`) and the prompt wizard (`cli/_wizard.py`) are front-ends
+of one core, `cli/_wizard_core.py`:
+
+- `load_state()` reads the policy and the installed games once. Without a Steam install it still
+  returns a state that can edit the policy.
+- The `set_*` functions return a new state with the edit queued; setting a value back to the one
+  on disk drops the edit.
+- `apply()` is the one function that writes the file, through `tomlkit`, which keeps the user's
+  comments.
+
+The core does not compute the drift, because `cli/_drift.py` reaches `render` and would bring
+questionary with it. The full-screen editor computes it in a background thread instead.
+
+`cli/_config_entry.py` chooses the interface. Without a terminal, or when Textual fails to start,
+it prints the scriptable commands and exits 2.
 
 ## Writes and backups
 

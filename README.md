@@ -19,6 +19,8 @@ a time.
 - It never launches games, never signs in, and never talks to Steam's servers. Its only network
   access is to GitHub, for its own updates.
 - It never modifies game files, saves or `appmanifest_*.acf`.
+- It does not validate a Proton name typed by hand: Steam silently ignores one it does not
+  know. The editor offers valid names only.
 
 ## Documentation
 
