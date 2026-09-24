@@ -54,7 +54,11 @@ The scratch Steam root needs a copy of `steamapps/libraryfolders.vdf`, `config/`
 
 ```bash
 ./scripts/build.sh        # dist/steam-manager and dist/steam-manager.sha256
+./scripts/smoke-tui.py    # open and close both full-screen interfaces of that binary
 ```
+
+Run the second command too: the tests use the source tree and cannot see a module missing from
+the binary. It works on a throwaway Steam install and takes another binary as an argument.
 
 `build.sh` passes PyInstaller what it cannot find by itself:
 
