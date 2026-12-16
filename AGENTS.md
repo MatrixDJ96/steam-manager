@@ -50,7 +50,7 @@ pull requests to `main`. `scripts/build.sh` activates `.venv` unless a venv is a
 - A dependency PyInstaller cannot trace is declared in `scripts/build.sh` with
   `--hidden-import` or `--collect-submodules`, as the lazy `textual.widgets` modules are.
 - A version bump changes `pyproject.toml` `[project] version` and `__version__` in
-  `src/steam_manager/__init__.py` together: no test compares the two.
+  `src/steam_manager/__init__.py` together: `tests/test_smoke.py` fails when they differ.
 - A `requires-python` change updates the Python matrix in `.github/workflows/ci.yml`.
 
 ## Gotchas
