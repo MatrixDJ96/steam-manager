@@ -23,7 +23,10 @@ deep-merged on top of the factory file:
 [general]
 max_backups  = 10
 # target_users — special values:
-#   ["active"]      -> only the MostRecent=1 account in loginusers.vdf
+#   ["active"]      -> the account Steam last logged in: MostRecent=1 in
+#                      loginusers.vdf, else AutoLoginUser in ~/.steam/registry.vdf
+#                      (default Steam root only), else the newest timestamp
+#   (diff and apply stop with exit 3 when no account matches)
 #   ["matrixdj96"]  -> a specific account
 #   ["*"]           -> every local account
 #   ["a", "b"]      -> explicit list

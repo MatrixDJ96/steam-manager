@@ -174,7 +174,9 @@ section lookups go through `io/_vdf_util.ci_get()`.
 
 - **`discovery.py`** — `discover(steam_root)`, `list_users(ctx)`,
   `list_apps(ctx)`, `library_label(ctx, path)`. Parses `libraryfolders.vdf`,
-  `loginusers.vdf`, `appmanifest_*.acf`.
+  `loginusers.vdf`, `appmanifest_*.acf`. The active account is
+  `MostRecent "1"`, else `AutoLoginUser` in `~/.steam/registry.vdf` (default
+  Steam root only), else the newest `timestamp`.
 - **`config_vdf.py`** — `get_compat_tool`, `set_compat_tool`,
   `clear_all_compat`. Writes `~/.local/share/Steam/config/config.vdf`.
 - **`localconfig_vdf.py`** — `get_launch_options`, `set_launch_options`,

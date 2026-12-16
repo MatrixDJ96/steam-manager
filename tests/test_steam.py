@@ -1,5 +1,7 @@
 from pathlib import Path
 
+import vdf
+
 from steam_manager.io import config_vdf, discovery, localconfig_vdf
 from steam_manager.models import SteamUser
 
@@ -132,3 +134,40 @@ def test_get_launch_options_handles_Apps_capital_a(tmp_path):
         is_active=True,
     )
     assert localconfig_vdf.get_launch_options(user, "555") == "scopebuddy -- %command%"
+
+
+def _drop_most_recent(fake_steam):
+    login = fake_steam / "config" / "loginusers.vdf"
+    login.write_text("\n".join(l for l in login.read_text().splitlines()
+                               if "MostRecent" not in l))
+
+
+def test_active_user_falls_back_to_newest_timestamp(fake_steam):
+    """Current Steam writes no MostRecent: the newest timestamp is active."""
+    _drop_most_recent(fake_steam)
+    ctx = discovery.discover(steam_root=fake_steam)
+    active = [u.account_name for u in discovery.list_users(ctx) if u.is_active]
+    assert active == ["testuser"]
+
+
+def test_active_user_prefers_auto_login_user_on_default_root(fake_steam, tmp_path, monkeypatch):
+    _drop_most_recent(fake_steam)
+    registry = tmp_path / "registry.vdf"
+    registry.write_text(vdf.dumps({"Registry": {"HKCU": {"Software": {"Valve": {
+        "Steam": {"AutoLoginUser": "secondary"}}}}}}))
+    monkeypatch.setattr(discovery, "REGISTRY_VDF", registry)
+    monkeypatch.setattr(discovery, "DEFAULT_STEAM_ROOT", fake_steam)
+    ctx = discovery.discover(steam_root=fake_steam)
+    active = [u.account_name for u in discovery.list_users(ctx) if u.is_active]
+    assert active == ["secondary"]
+
+
+def test_active_user_ignores_registry_on_overridden_root(fake_steam, tmp_path, monkeypatch):
+    _drop_most_recent(fake_steam)
+    registry = tmp_path / "registry.vdf"
+    registry.write_text(vdf.dumps({"Registry": {"HKCU": {"Software": {"Valve": {
+        "Steam": {"AutoLoginUser": "secondary"}}}}}}))
+    monkeypatch.setattr(discovery, "REGISTRY_VDF", registry)
+    ctx = discovery.discover(steam_root=fake_steam)
+    active = [u.account_name for u in discovery.list_users(ctx) if u.is_active]
+    assert active == ["testuser"]

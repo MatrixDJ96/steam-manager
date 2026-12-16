@@ -8,7 +8,11 @@ from steam_manager.cli._checkpoint import build_steam_files, make_checkpoint
 from steam_manager.cli._common import ExitCode, discover_steam, policy_paths
 from steam_manager.cli._drift import compute_drift
 from steam_manager.cli._steam_guard import check_steam_closed
-from steam_manager.cli._targets import effective_target_spec, target_users_banner
+from steam_manager.cli._targets import (
+    effective_target_spec,
+    resolve_target_users,
+    target_users_banner,
+)
 from steam_manager.cli.app import app
 from steam_manager.io import config_vdf, discovery, localconfig_vdf
 
@@ -38,6 +42,9 @@ def apply(
     engine = policy.load(policy_paths())
 
     target_spec = effective_target_spec(engine.target_users, user, all_users)
+    if not resolve_target_users(users, target_spec):
+        render.error(f"No user matches {target_spec!r}.")
+        raise typer.Exit(ExitCode.PARSE_ERROR)
     render.info(target_users_banner(users, target_spec))
 
     changes = compute_drift(ctx, apps, users, engine, target_spec=target_spec)

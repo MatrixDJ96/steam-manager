@@ -721,3 +721,12 @@ def test_scb_observe_does_not_count_missing_as_active(fake_steam, tmp_path, monk
 
     result = runner.invoke(cli.app, ["scb", "observe"])
     assert "0 active, 1 missing" in result.stdout
+
+
+@pytest.mark.parametrize("cmd", ["diff", "apply"])
+def test_no_matching_user_exits_3(env, monkeypatch, cmd):
+    monkeypatch.setenv("STEAM_MANAGER_FORCE", "1")
+    env.write_text('[general]\ntarget_users = ["nobody"]\n')
+    result = runner.invoke(cli.app, [cmd])
+    assert result.exit_code == 3
+    assert "No user matches" in result.output

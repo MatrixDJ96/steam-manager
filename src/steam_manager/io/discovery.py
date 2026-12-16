@@ -5,10 +5,12 @@ from pathlib import Path
 
 import vdf
 
+from steam_manager.io._vdf_util import ci_get
 from steam_manager.models import SteamApp, SteamContext, SteamUser
 
 DEFAULT_STEAM_ROOT = Path.home() / ".local" / "share" / "Steam"
 STEAMID64_BASE = 76561197960265728
+REGISTRY_VDF = Path.home() / ".steam" / "registry.vdf"
 
 
 def discover(steam_root: Path | None = None) -> SteamContext:
@@ -89,6 +91,7 @@ def list_users(ctx: SteamContext) -> list[SteamUser]:
         data = vdf.load(fh)
     raw = data.get("users", {})
 
+    active = _active_steamid(ctx, raw)
     users: list[SteamUser] = []
     for steamid64, entry in raw.items():
         sid3 = str(int(steamid64) - STEAMID64_BASE)
@@ -97,6 +100,45 @@ def list_users(ctx: SteamContext) -> list[SteamUser]:
             steamid64=steamid64,
             steamid3=sid3,
             userdata_dir=ctx.root / "userdata" / sid3,
-            is_active=entry.get("MostRecent") == "1",
+            is_active=steamid64 == active,
         ))
     return users
+
+
+def _active_steamid(ctx: SteamContext, raw: dict) -> str | None:
+    """The SteamID64 of the active account.
+
+    `MostRecent "1"` in loginusers.vdf when present; current Steam no longer
+    writes it, so then `AutoLoginUser` in ~/.steam/registry.vdf (read for the
+    default Steam root only: an overridden root is another install, or a test
+    tree), then the newest `timestamp`.
+    """
+    for steamid64, entry in raw.items():
+        if entry.get("MostRecent") == "1":
+            return steamid64
+    if ctx.root == DEFAULT_STEAM_ROOT:
+        auto = _auto_login_user()
+        for steamid64, entry in raw.items():
+            if auto and entry.get("AccountName") == auto:
+                return steamid64
+
+    def _ts(entry: dict) -> int:
+        try:
+            return int(ci_get(entry, "timestamp") or 0)
+        except ValueError:
+            return 0
+
+    newest = max(raw.items(), key=lambda kv: _ts(kv[1]), default=None)
+    return newest[0] if newest and _ts(newest[1]) > 0 else None
+
+
+def _auto_login_user() -> str | None:
+    """`AutoLoginUser` from ~/.steam/registry.vdf, or None when unreadable."""
+    try:
+        with REGISTRY_VDF.open(encoding="utf-8", errors="replace") as fh:
+            node = vdf.load(fh)
+    except (OSError, SyntaxError):
+        return None
+    for key in ("Registry", "HKCU", "Software", "Valve", "Steam", "AutoLoginUser"):
+        node = ci_get(node, key)
+    return node if isinstance(node, str) and node else None
