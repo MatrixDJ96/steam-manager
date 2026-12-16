@@ -149,3 +149,18 @@ def test_shortcuts_user_flag_targets_named_account(
     result = runner.invoke(cli.app, ["shortcuts", "path", "--user", "testuser"])
     assert result.exit_code == 0
     assert "72021823" in result.stdout
+
+
+def test_shortcuts_edit_without_editor_leaves_no_temp_file(
+    fake_steam_with_shortcuts: Path, tmp_path: Path, monkeypatch
+):
+    import tempfile
+    tmpdir = tmp_path / "tmp"
+    tmpdir.mkdir()
+    monkeypatch.setattr(tempfile, "tempdir", str(tmpdir))
+    monkeypatch.delenv("EDITOR", raising=False)
+    monkeypatch.setenv("PATH", str(tmp_path / "empty-path"))
+
+    result = runner.invoke(cli.app, ["shortcuts", "edit"])
+    assert result.exit_code != 0
+    assert list(tmpdir.iterdir()) == []

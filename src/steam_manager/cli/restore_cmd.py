@@ -7,6 +7,7 @@ from pathlib import Path
 import typer
 
 from steam_manager import render
+from steam_manager.cli._checkpoint import make_checkpoint
 from steam_manager.cli._common import ExitCode, backup_root, discover_steam, scb_dir
 from steam_manager.cli._restore_diff import compute_restore_diff
 from steam_manager.cli._steam_guard import check_steam_closed
@@ -232,6 +233,22 @@ def restore(
         ):
             render.info("Cancelled.")
             raise typer.Exit(ExitCode.OK)
+
+    # Checkpoint the files about to be overwritten so the restore itself can
+    # be undone. No pruning: it could delete the archive being restored.
+    current = {name: dest for name, dest in targets.items() if dest.is_file()}
+    if current:
+        undo = make_checkpoint(
+            trigger="restore",
+            files=current,
+            users=sorted({u for u in (_user_localconfig_archname(n)
+                                      or _user_shortcuts_archname(n)
+                                      for n in current) if u is not None}),
+        )
+        render.success(
+            f"Backup checkpoint [bold cyan]{undo.name.removesuffix('.tar.gz')}"
+            "[/bold cyan] of the current files created"
+        )
 
     render.info(
         f"Restoring checkpoint [bold cyan]{chosen['timestamp']}[/bold cyan]..."

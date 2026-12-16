@@ -308,16 +308,18 @@ Each checkpoint is a single `.tar.gz` produced atomically (written to a
 
 ```text
 manifest.json
-config.vdf                            # system-wide compat config (apply/clear/manual)
-users/<account>/localconfig.vdf       # one per affected user (apply/clear/manual)
+config.vdf                            # system-wide compat config (apply/clear/manual/restore)
+users/<account>/localconfig.vdf       # one per affected user (apply/clear/manual/restore)
 users/<account>/shortcuts.vdf         # shortcuts-edit
-scopebuddy/<stem>.conf                # scb-delete
+scopebuddy/<stem>.conf                # scb-delete, scb-init
 ```
 
 `manifest.json` records:
 
 - `created_at` — ISO-8601 local timestamp (naive, no timezone offset).
-- `trigger` — `manual`, `apply`, `clear`, `shortcuts-edit`, or `scb-delete`.
+- `trigger` — `manual`, `apply`, `clear`, `shortcuts-edit`, `scb-delete`,
+  `scb-init` (`scopebuddy init --force`), or `restore` (the live files a
+  restore overwrites, any member kind).
 - `system` — bool, whether `config.vdf` is in the archive.
 - `users` — list of account names whose `localconfig.vdf` or
   `shortcuts.vdf` is in the archive.

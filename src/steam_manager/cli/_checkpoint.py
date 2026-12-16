@@ -2,8 +2,8 @@
 
 The atomic `.tar.gz` primitive lives in `io/backups.py`; this module is
 the CLI-side wrapper that assembles the standardized manifest format
-used by `apply`, `clear`, `backup`, `shortcuts edit`, and the ScopeBuddy
-dashboard's orphan delete. Centralizing the manifest schema here keeps
+used by `apply`, `clear`, `backup`, `restore`, `shortcuts edit`,
+`scopebuddy init --force` and the ScopeBuddy dashboard's orphan delete. Centralizing the manifest schema here keeps
 the call sites from drifting apart: `restore` discovers checkpoints by
 manifest fields, so any inconsistency would break rollback.
 """

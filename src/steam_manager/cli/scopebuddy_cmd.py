@@ -14,6 +14,7 @@ import typer
 from steam_manager import policy, render
 from steam_manager.cli import _appinfo
 from steam_manager.cli._appinfo import is_listable
+from steam_manager.cli._checkpoint import make_checkpoint
 from steam_manager.cli._common import (
     ExitCode,
     discover_steam,
@@ -232,6 +233,17 @@ def scb_init_cmd(
     if not targets:
         render.info("No games to initialize.")
         raise typer.Exit(ExitCode.OK)
+
+    if force:
+        overwritten = {f"scopebuddy/{tid}.conf": scb_dir() / f"{tid}.conf"
+                       for tid in targets
+                       if tid in by_id and (scb_dir() / f"{tid}.conf").is_file()}
+        if overwritten:
+            archive = make_checkpoint(trigger="scb-init", files=overwritten)
+            render.success(
+                f"Backup checkpoint [bold cyan]{archive.name.removesuffix('.tar.gz')}"
+                "[/bold cyan] created"
+            )
 
     for tid in targets:
         if tid not in by_id:

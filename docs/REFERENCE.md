@@ -219,7 +219,10 @@ users/<other-account>/localconfig.vdf
 
 `shortcuts edit` checkpoints hold `users/<account>/shortcuts.vdf` instead;
 deleting an orphan config from the ScopeBuddy dashboard writes a `scb-delete`
-checkpoint holding `scopebuddy/<stem>.conf`. `restore` maps every member kind
+checkpoint holding `scopebuddy/<stem>.conf`, and `scopebuddy init --force` a
+`scb-init` checkpoint of the configs it overwrites. `restore` first
+checkpoints the live files it is about to overwrite (trigger `restore`), so a
+restore can itself be rolled back. `restore` maps every member kind
 back to its live location — the ScopeBuddy member back to
 `~/.config/scopebuddy/games/steam/<stem>.conf`.
 

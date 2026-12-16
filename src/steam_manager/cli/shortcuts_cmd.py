@@ -101,6 +101,7 @@ def edit(
     data = _shortcuts.load(sf.path)
     initial = json.dumps(data, indent=2, ensure_ascii=False) + "\n"
 
+    editor = choose_editor()  # before mkstemp: a missing editor leaves no temp file
     fd, tmp_path_str = tempfile.mkstemp(
         prefix=f"shortcuts-{user_obj.account_name}-", suffix=".json"
     )
@@ -108,7 +109,6 @@ def edit(
     tmp_path = Path(tmp_path_str)
     tmp_path.write_text(initial)
 
-    editor = choose_editor()
     try:
         while True:
             subprocess.run([*editor, str(tmp_path)], check=False)
