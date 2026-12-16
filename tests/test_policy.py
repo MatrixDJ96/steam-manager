@@ -114,3 +114,17 @@ def test_section_for_type():
     assert policy.section_for_type("music") is None
     assert policy.section_for_type("tool") is None
     assert policy.section_for_type(None) == "games"   # fallback
+
+
+@pytest.mark.parametrize("body, key", [
+    ("[games]\nlaunch_options = 1\n", "games.launch_options"),
+    ("[overrides.111]\ncompat_tool = true\n", "overrides.111.compat_tool"),
+    ('[general]\ntarget_users = "active"\n', "target_users"),
+    ("[games\n", "bad.toml"),
+])
+def test_load_invalid_policy_raises_policy_error(tmp_path, body, key):
+    from steam_manager.models import PolicyError
+    bad = tmp_path / "bad.toml"
+    bad.write_text(body)
+    with pytest.raises(PolicyError, match=key.replace(".", r"\.")):
+        policy.load([FIXTURES / "policies_minimal.toml", bad])

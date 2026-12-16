@@ -20,6 +20,9 @@ from pathlib import Path
 from typing import Any
 
 import tomlkit
+import tomlkit.exceptions
+
+from steam_manager.models import PolicyError
 
 DEFAULT_USER_POLICY_PATH = Path.home() / ".config" / "steam-manager" / "policies.toml"
 
@@ -35,7 +38,10 @@ def load_doc() -> tomlkit.TOMLDocument:
     path = user_path()
     if not path.exists():
         return tomlkit.document()
-    return tomlkit.parse(path.read_text())
+    try:
+        return tomlkit.parse(path.read_text())
+    except tomlkit.exceptions.ParseError as exc:
+        raise PolicyError(f"{path}: {exc}") from exc
 
 
 def save_doc(doc: tomlkit.TOMLDocument) -> None:

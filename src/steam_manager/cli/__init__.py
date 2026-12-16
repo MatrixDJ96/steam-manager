@@ -63,13 +63,20 @@ def main() -> None:
     Standalone Click always ends in SystemExit. The passive update notifier
     runs after exit code 0 (OK) or 1 (DRIFT, also Ctrl-C's Abort), never after
     an error code or an uncaught exception: don't spam a notifier when the
-    user has a real problem.
+    user has a real problem. A policy file that fails to load ends in a
+    one-line error and exit 3 instead of a traceback.
     """
     import sys
+
+    from steam_manager import render
+    from steam_manager.models import PolicyError
 
     click_app = install_rich_click(app)
     try:
         click_app()
+    except PolicyError as exc:
+        render.error(f"Invalid policy: {exc}")
+        sys.exit(ExitCode.PARSE_ERROR)
     except SystemExit as exc:
         if exc.code in (None, ExitCode.OK, ExitCode.DRIFT):
             from steam_manager.cli._update_check import run_post_command_hook

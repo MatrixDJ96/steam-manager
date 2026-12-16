@@ -12,6 +12,10 @@ from pathlib import Path
 from typing import Literal
 
 
+class PolicyError(ValueError):
+    """A policy file that does not parse or holds an invalid value."""
+
+
 @dataclass
 class SteamUser:
     account_name: str

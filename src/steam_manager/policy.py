@@ -5,6 +5,8 @@ import tomllib
 from dataclasses import dataclass
 from pathlib import Path
 
+from steam_manager.models import PolicyError
+
 
 @dataclass
 class Policy:
@@ -33,6 +35,16 @@ def _deep_merge(base: dict, overlay: dict) -> dict:
     return out
 
 
+def _check_strings(where: str, table: dict) -> None:
+    """Reject a non-string compat_tool / launch_options before it reaches a VDF."""
+    if not isinstance(table, dict):
+        raise PolicyError(f"[{where}] must be a table, got {table!r}")
+    for key in ("compat_tool", "launch_options"):
+        value = table.get(key)
+        if value is not None and not isinstance(value, str):
+            raise PolicyError(f"{where}.{key} must be a string, got {value!r}")
+
+
 def load(paths: list[Path]) -> PolicyEngine:
     """Load and merge N TOML files (missing paths are skipped)."""
     merged: dict = {}
@@ -40,13 +52,22 @@ def load(paths: list[Path]) -> PolicyEngine:
         if not p.is_file():
             continue
         with p.open("rb") as f:
-            merged = _deep_merge(merged, tomllib.load(f))
+            try:
+                merged = _deep_merge(merged, tomllib.load(f))
+            except tomllib.TOMLDecodeError as exc:
+                raise PolicyError(f"{p}: {exc}") from exc
 
     general = merged.get("general", {})
-    target_users = list(general.get("target_users", ["active"]))
+    target_users = general.get("target_users", ["active"])
+    if not isinstance(target_users, list) or not all(
+            isinstance(u, str) for u in target_users):
+        raise PolicyError(
+            f"general.target_users must be a list of strings, got {target_users!r}"
+        )
+    target_users = list(target_users)
     max_backups = general.get("max_backups", 20)
     if not isinstance(max_backups, int) or max_backups < 1:
-        raise ValueError(
+        raise PolicyError(
             f"general.max_backups must be a positive int, got {max_backups!r}"
         )
 
@@ -55,12 +76,15 @@ def load(paths: list[Path]) -> PolicyEngine:
         s = merged.get(section_name)
         if s is None:
             continue
+        _check_strings(section_name, s)
         sections[section_name] = Policy(
             compat_tool=s.get("compat_tool"),
             launch_options=s.get("launch_options"),
         )
 
     overrides = merged.get("overrides", {})
+    for appid, o in overrides.items():
+        _check_strings(f"overrides.{appid}", o)
 
     return PolicyEngine(
         target_users=target_users,

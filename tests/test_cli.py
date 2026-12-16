@@ -664,3 +664,11 @@ def test_main_help_renders(monkeypatch, capsys):
     """Guards the rich-click install: a broken __class__ swap fails here."""
     assert _run_main(monkeypatch, "--help") == 0
     assert "Inspect" in capsys.readouterr().out
+
+
+def test_main_malformed_policy_exits_3_without_traceback(env, monkeypatch, capsys):
+    env.write_text("[games\n")
+    assert _run_main(monkeypatch, "diff") == 3
+    err = capsys.readouterr()
+    assert "Invalid policy" in err.out + err.err
+    assert "Traceback" not in err.out + err.err
