@@ -711,3 +711,13 @@ def test_scb_init_force_checkpoints_overwritten_conf(fake_steam, tmp_path, monke
     import tarfile
     with tarfile.open(archive) as tar:
         assert tar.extractfile("scopebuddy/111.conf").read() == b"# user tuned\n"
+
+
+def test_scb_observe_does_not_count_missing_as_active(fake_steam, tmp_path, monkeypatch):
+    monkeypatch.setenv("STEAM_MANAGER_STEAM_ROOT", str(fake_steam))
+    monkeypatch.setenv("STEAM_MANAGER_POLICY_PATHS",
+                       str(Path(__file__).parent / "fixtures" / "policies_minimal.toml"))
+    monkeypatch.setenv("STEAM_MANAGER_SCB_DIR", str(tmp_path / "scb"))  # no confs
+
+    result = runner.invoke(cli.app, ["scb", "observe"])
+    assert "0 active, 1 missing" in result.stdout

@@ -219,9 +219,11 @@ class ConfigApp(App):
         return self._visible[idx]
 
     def _reload(self) -> None:
+        """Re-read the saved policy (after Save or Reset) and the drift it implies."""
         self.state = core.load_state(self._ctx)
         self._appid_names = {g.appid: g.name for g in self.state.data.games}
         self._refresh()
+        self.run_worker(self._compute_drift, thread=True, exclusive=True, group="drift")
 
     # ----- drift (UI-layer, async; never blocks the editor) -----------------
 

@@ -164,14 +164,17 @@ def _scb_observe(user: str | None = None, all_users: bool = False):
         ))
 
     issues = len(missing_rows) + len(orphan_rows)
+    # missing_configs is a subset of games_with_scb_launch; the dashboard
+    # counts a missing game as missing only, never as active too.
+    active = len(obs.games_with_scb_launch) - len(obs.missing_configs)
     if not issues:
         render.success(
-            f"All good. [bold]{len(obs.games_with_scb_launch)}[/bold] "
+            f"All good. [bold]{active}[/bold] "
             f"games with scopebuddy active."
         )
     else:
         render.info(
-            f"[bold]{len(obs.games_with_scb_launch)}[/bold] active, "
+            f"[bold]{active}[/bold] active, "
             f"[bold]{len(missing_rows)}[/bold] missing, "
             f"[bold]{len(orphan_rows)}[/bold] orphans."
         )

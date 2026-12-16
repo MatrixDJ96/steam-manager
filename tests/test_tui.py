@@ -192,3 +192,19 @@ async def test_empty_games_shows_message(env):
         if text is None:
             text = note.render()
         assert "No installed games found" in str(text)
+
+
+async def test_save_recomputes_drift(env, monkeypatch):
+    """The drift line reads the saved policy, so Save must recompute it."""
+    from steam_manager.cli.tui.app import ConfigApp
+    calls = []
+    monkeypatch.setattr(ConfigApp, "_compute_drift", lambda self: calls.append(1))
+    app = make_app()
+    async with app.run_test() as pilot:
+        await pilot.pause()
+        await pilot.press("space")
+        await pilot.pause()
+        await pilot.press("s")
+        await pilot.pause()
+        await app.workers.wait_for_complete()
+        assert len(calls) == 2              # on mount, then after Save
