@@ -74,11 +74,11 @@ def _merged_doc() -> tomlkit.TOMLDocument:
 def config_callback(
     ctx: typer.Context,
     classic: bool = typer.Option(
-        False, "--classic/--no-classic",
+        False, "--classic",
         help="Use the classic prompt-based wizard instead of the TUI.",
     ),
     tui: bool = typer.Option(
-        False, "--tui/--no-tui",
+        False, "--tui",
         help="Use the full-screen Textual TUI.",
     ),
 ) -> None:
@@ -92,11 +92,11 @@ def config_callback(
 @config_app.command()
 def wizard(
     classic: bool = typer.Option(
-        False, "--classic/--no-classic",
+        False, "--classic",
         help="Use the classic prompt-based wizard instead of the TUI.",
     ),
     tui: bool = typer.Option(
-        False, "--tui/--no-tui",
+        False, "--tui",
         help="Use the full-screen Textual TUI.",
     ),
 ) -> None:

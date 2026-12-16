@@ -755,3 +755,10 @@ def test_empty_override_clears_the_field_on_apply(fake_steam, tmp_path, monkeypa
     assert config_vdf.get_compat_tool(ctx, "111") is None
     assert localconfig_vdf.get_launch_options(user, "111") is None
     assert runner.invoke(cli.app, ["diff", "--appid", "111"]).exit_code == 0
+
+
+def test_config_flags_fit_the_help_column(monkeypatch, capsys):
+    """`--classic/--no-classic` overflowed the 14-column first help column."""
+    _run_main(monkeypatch, "config", "--help")
+    out = capsys.readouterr().out
+    assert "--classic " in out and "--tui " in out and "--no-" not in out
