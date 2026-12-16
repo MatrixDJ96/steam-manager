@@ -26,7 +26,6 @@ pyinstaller \
     --name steam-manager \
     --clean \
     --collect-data steam_manager \
-    --collect-submodules rich_click \
     --collect-submodules textual \
     --hidden-import vdf \
     --hidden-import questionary \

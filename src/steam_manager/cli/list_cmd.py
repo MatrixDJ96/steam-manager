@@ -20,7 +20,7 @@ from steam_manager.cli._targets import (
 from steam_manager.io import config_vdf, discovery, localconfig_vdf
 
 
-@app.command(name="list")
+@app.command(name="list", rich_help_panel="Inspect")
 def list_cmd(
     user: str | None = typer.Option(
         None, "--user",

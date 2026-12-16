@@ -53,7 +53,7 @@ Re-running the command at any time replaces the binary with the latest
 release. To uninstall: `rm ~/.local/bin/steam-manager`.
 
 **Requirements**: Linux x86_64, `curl` or `wget`. No Python or `pip` needed —
-the binary is fully self-contained (~20 MB).
+the binary is fully self-contained (~27 MB).
 
 The installer downloads the binary into `~/.local/bin/` and verifies it
 against the published `.sha256`. If the directory is not on your `PATH`, the

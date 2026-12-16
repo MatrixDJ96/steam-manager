@@ -36,7 +36,7 @@ _RICH_MARKUP_RE = re.compile(r"\[/?[^\[\]]*\]")
 # Fallback when Rich can't detect terminal width (tests, piped output).
 TABLE_WIDTH = 100
 
-# Help text (rich-click) reads best at a bounded measure, so it is capped even
+# Help text (Typer's Rich panels) reads best at a bounded measure, so it is capped even
 # when the terminal is wider. Data tables are not — they size to content.
 MAX_HELP_WIDTH = 120
 
@@ -44,7 +44,7 @@ MAX_HELP_WIDTH = 120
 TABLE_BOX = box.ROUNDED
 
 # Border styles for the wrapping panel — semantic tones.
-# `dim` matches rich-click/Typer --help panels (default, neutral).
+# `dim` matches Typer's --help panels (default, neutral).
 PANEL_BORDER_STYLE = "dim"
 PANEL_BORDER_WARN = "yellow"
 PANEL_BORDER_DANGER = "red"
@@ -75,7 +75,7 @@ def _make_inner_table() -> Table:
 
 
 def _panel(content, title: str, *, border_style: str = PANEL_BORDER_STYLE) -> Panel:
-    """Wrap content (a Table) in a titled Panel matching rich-click/Typer --help style.
+    """Wrap content (a Table) in a titled Panel matching Typer's --help style.
     Title is wrapped in [bold] so it pops against the dim border."""
     return Panel(
         content,

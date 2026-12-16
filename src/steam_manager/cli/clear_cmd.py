@@ -16,7 +16,7 @@ from steam_manager.cli.app import app
 from steam_manager.io import config_vdf, discovery, localconfig_vdf
 
 
-@app.command(name="clear")
+@app.command(name="clear", rich_help_panel="Apply")
 def clear_cmd(
     user: str | None = typer.Option(
         None, "--user",

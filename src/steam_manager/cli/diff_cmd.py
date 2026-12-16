@@ -15,7 +15,7 @@ from steam_manager.cli.app import app
 from steam_manager.io import discovery
 
 
-@app.command()
+@app.command(rich_help_panel="Inspect")
 def diff(
     user: str | None = typer.Option(
         None, "--user",

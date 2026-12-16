@@ -91,7 +91,6 @@ this with AST inspection.
 │       ├── __init__.py              # wires side-effect imports + main()
 │       ├── app.py                   # Typer() singleton + root callback
 │       ├── _common.py               # ExitCode, path helpers, env-var overrides
-│       ├── _rich.py                 # install_rich_click() monkey-patch
 │       ├── _editor.py               # choose_editor() used by `shortcuts edit`
 │       ├── _checkpoint.py           # make_checkpoint() — single manifest schema
 │       ├── _steam_guard.py          # check_steam_closed() refuses writes while alive
@@ -218,7 +217,14 @@ Each top-level command (`list`, `diff`, `apply`, `clear`, `open`, `backup`,
 `restore`, `update`) lives in its own `<verb>_cmd.py`. Each sub-typer family
 (`config`, `scopebuddy`, `shortcuts`) lives in `<name>_cmd.py`. The Typer app
 singleton is in `cli/app.py`; everything is wired in `cli/__init__.py` via
-side-effect imports.
+side-effect imports. `--help` is Typer's own Rich rendering: each command
+names its `rich_help_panel`, and Typer lists commands and panels in
+registration order, so the import order in `cli/__init__.py` is the help
+order (sub-typers always come after the plain commands). Typer 0.26 and later
+vendor their own Click (`typer._click`): code that imports `click` or touches
+a private Typer name is how the old rich-click integration broke. `main()`
+sets only `typer.rich_utils.MAX_WIDTH`, the public cap Typer reads from
+`TERMINAL_WIDTH`, to bound the help at `render.MAX_HELP_WIDTH`.
 
 Shared CLI helpers (private to the cli/ layer):
 
@@ -228,9 +234,6 @@ Shared CLI helpers (private to the cli/ layer):
   `update_state_path()`. Honors the `STEAM_MANAGER_*` env-var overrides used
   by tests. `discover_steam()` is how every command that reads Steam, except
   `config`, finds it: a missing root prints one error line and exits 3.
-- **`_rich.py`** — `install_rich_click(app)`: the monkey-patch chain that
-  rewires Click to rich-click with aligned `--help` columns. Called by
-  `main()` exactly once before dispatch.
 - **`_editor.py`** — `choose_editor()`: `$EDITOR` → `vi`/`nano`/`nvim`.
 - **`_checkpoint.py`** — `make_checkpoint(trigger, files, users,
   max_backups)` + `build_steam_files(ctx, users)`. The single source of
@@ -353,7 +356,7 @@ restore flow are documented in [`docs/REFERENCE.md`](REFERENCE.md#backups).
 ## 6. Build pipeline
 
 `scripts/build.sh` produces `dist/steam-manager` — a single-file standalone
-Linux x86_64 binary (~20 MB) via PyInstaller `--onefile`. The binary bundles
+Linux x86_64 binary (~27 MB) via PyInstaller `--onefile`. The binary bundles
 the Python runtime and every dependency, including the factory
 `policies.toml`. It requires no Python or pip on the target system, only
 glibc.
@@ -375,9 +378,8 @@ frozen binary without the flag. The flag also covers a Textual release or hook
 set that no longer lists every widget module.
 
 The TUI stylesheet `app.tcss` is package data and rides the wheel via the
-existing `--collect-data steam_manager`. `scripts/build.sh` also
-collects the `rich_click` submodules and declares `vdf`, `questionary` and
-`tomlkit` as hidden imports.
+existing `--collect-data steam_manager`. `scripts/build.sh` also declares
+`vdf`, `questionary` and `tomlkit` as hidden imports.
 
 `pytest` runs the editable install and cannot catch a packaging-only failure,
 so a build is verified by opening both TUIs from the frozen binary in a

@@ -10,7 +10,7 @@ from steam_manager.cli.app import app
 from steam_manager.io import discovery
 
 
-@app.command()
+@app.command(rich_help_panel="Backup")
 def backup():
     """Create a full checkpoint archive (config.vdf + every user's localconfig.vdf)."""
     ctx = discover_steam()

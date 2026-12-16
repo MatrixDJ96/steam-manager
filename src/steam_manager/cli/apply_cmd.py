@@ -17,7 +17,7 @@ from steam_manager.cli.app import app
 from steam_manager.io import config_vdf, discovery, localconfig_vdf
 
 
-@app.command()
+@app.command(rich_help_panel="Apply")
 def apply(
     force: bool = typer.Option(False, "--force", help="Ignore the Steam-running check"),
     user: str | None = typer.Option(

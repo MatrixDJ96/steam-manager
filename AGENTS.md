@@ -62,9 +62,9 @@ pull requests to `main`. `scripts/build.sh` activates `.venv` unless a venv is a
 - Without `--collect-submodules textual` in `scripts/build.sh`, importing `Tab`, `TabPane` or
   `MarkdownViewer` from `textual.widgets` fails only in the frozen binary: their loader
   modules are not traced. Keep the flag; the measurement is in `docs/ARCHITECTURE.md` §6.
-- `cli/_rich.py` swaps the `__class__` of Typer's Click commands for rich-click's, and plain
-  Typer help loses the aligned `--help` columns: keep the rich-click integration and the
-  `click`/`typer`/`rich-click` pins in `pyproject.toml`.
+- The import order in `cli/__init__.py` is the `--help` order of commands and panels. Typer
+  0.26 and later vendor their own Click: import nothing from `click` and touch no private
+  Typer name (`typer._click`, `_`-prefixed helpers), which is how rich-click broke.
 - `CliRunner` output loses Rich's ANSI styles: assert on text, never on color or bold.
 - `shortcuts.vdf` is binary VDF with explicit int/string types (`io/shortcuts_vdf.py`); text
   VDF drops them, which is why `shortcuts edit` round-trips through JSON.

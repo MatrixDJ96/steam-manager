@@ -11,7 +11,7 @@ from steam_manager.cli.app import app
 from steam_manager.io import discovery
 
 
-@app.command(name="open")
+@app.command(name="open", rich_help_panel="Steam tools")
 def open_cmd(
     appid: str = typer.Argument(..., help="AppID of an installed game"),
     compat: bool = typer.Option(

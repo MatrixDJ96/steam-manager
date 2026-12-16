@@ -15,23 +15,22 @@ Dependency rules (see docs/ARCHITECTURE.md §7):
 from __future__ import annotations
 
 from steam_manager.cli._common import ExitCode
-from steam_manager.cli._rich import install_rich_click
 from steam_manager.cli.app import app
 
 
 # --- Register top-level commands by importing their modules -----------------
 #
 # Each *_cmd module's @app.command() decorator runs at import time, attaching
-# the command to `app`. Alphabetical order for readability; dispatch doesn't
-# care.
-from steam_manager.cli import (  # noqa: E402, F401  side-effect imports
-    apply_cmd,
-    backup_cmd,
-    clear_cmd,
-    diff_cmd,
+# the command to `app`. Import order is `--help` order: Typer lists commands,
+# and their rich_help_panel groups, as registered (sub-typers come last).
+from steam_manager.cli import (  # noqa: E402, F401, I001  side-effect imports
     list_cmd,
-    open_cmd,
+    diff_cmd,
+    apply_cmd,
+    clear_cmd,
+    backup_cmd,
     restore_cmd,
+    open_cmd,
     update_cmd,
 )
 
@@ -40,9 +39,9 @@ from steam_manager.cli.config_cmd import config_app  # noqa: E402
 from steam_manager.cli.scopebuddy_cmd import scopebuddy_app  # noqa: E402
 from steam_manager.cli.shortcuts_cmd import shortcuts_app  # noqa: E402
 
-app.add_typer(config_app, name="config")
-app.add_typer(scopebuddy_app, name="scopebuddy")
-app.add_typer(shortcuts_app, name="shortcuts")
+app.add_typer(config_app, name="config", rich_help_panel="Manage")
+app.add_typer(scopebuddy_app, name="scopebuddy", rich_help_panel="Steam tools")
+app.add_typer(shortcuts_app, name="shortcuts", rich_help_panel="Steam tools")
 
 # Short hidden aliases (functional, omitted from `--help`).
 app.add_typer(scopebuddy_app, name="scb", hidden=True)
@@ -50,7 +49,7 @@ app.add_typer(shortcuts_app, name="sct", hidden=True)
 
 
 def main() -> None:
-    """Entry point. Installs rich-click formatting then dispatches the CLI.
+    """Entry point. Caps the `--help` width then dispatches the CLI.
 
     Standalone Click always ends in SystemExit. The passive update notifier
     runs after exit code 0 (OK) or 1 (DRIFT, also Ctrl-C's Abort), never after
@@ -60,10 +59,15 @@ def main() -> None:
     """
     import sys
 
+    import typer.main
+    import typer.rich_utils
+
     from steam_manager import render
     from steam_manager.models import PolicyError
 
-    click_app = install_rich_click(app)
+    # Typer reads this module global when it builds the help console.
+    typer.rich_utils.MAX_WIDTH = min(render.effective_max_width(), render.MAX_HELP_WIDTH)
+    click_app = typer.main.get_command(app)
     try:
         click_app()
     except PolicyError as exc:

@@ -639,7 +639,7 @@ def test_diff_application_no_drift_when_section_empty(fake_steam, monkeypatch):
 
 
 def _run_main(monkeypatch, *args):
-    """Run the real entry point (rich-click install included); return the exit code."""
+    """Run the real entry point, as the installed script does; return the exit code."""
     import sys
     monkeypatch.setattr(sys, "argv", ["steam-manager", *args])
     with pytest.raises(SystemExit) as exc:
@@ -661,7 +661,7 @@ def test_main_runs_update_hook_after_ok_and_drift_only(env, monkeypatch, args, f
 
 
 def test_main_help_renders(monkeypatch, capsys):
-    """Guards the rich-click install: a broken __class__ swap fails here."""
+    """Guards the entry point: a Typer release that breaks `--help` fails here."""
     assert _run_main(monkeypatch, "--help") == 0
     assert "Inspect" in capsys.readouterr().out
 

@@ -362,5 +362,5 @@ pytest                                   # hermetic suite (-m "not tui" skips th
 ```
 
 The repository's `AGENTS.md` lists the build commands, conventions and
-gotchas for contributors (`rich-click` integration, VDF case-insensitivity,
+gotchas for contributors (the `--help` order, VDF case-insensitivity,
 the frozen-binary TUI check).

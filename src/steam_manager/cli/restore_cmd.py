@@ -160,7 +160,7 @@ def _resolve_restore_targets(
     return targets, all_users
 
 
-@app.command()
+@app.command(rich_help_panel="Backup")
 def restore(
     last: bool = typer.Option(False, "--last", help="Restore the latest checkpoint"),
     yes: bool = typer.Option(False, "--yes", help="Skip confirmation"),

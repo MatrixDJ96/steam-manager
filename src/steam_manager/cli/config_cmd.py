@@ -90,28 +90,6 @@ def config_callback(
 
 
 @config_app.command()
-def wizard(
-    classic: bool = typer.Option(
-        False, "--classic",
-        help="Use the classic prompt-based wizard instead of the TUI.",
-    ),
-    tui: bool = typer.Option(
-        False, "--tui",
-        help="Use the full-screen Textual TUI.",
-    ),
-) -> None:
-    """Open the interactive config editor (explicit form of bare `config`)."""
-    from steam_manager.cli import _config_entry
-    _config_entry.dispatch(classic=classic, tui=tui)
-
-
-@config_app.command()
-def path() -> None:
-    """Print the path of the user policy file."""
-    typer.echo(str(policies_toml.user_path()))
-
-
-@config_app.command()
 def get(key: str) -> None:
     """Print the effective value at a dotted key (factory plus your overrides)."""
     value = policies_toml.get_dotted(_merged_doc(), key)
@@ -144,3 +122,25 @@ def unset(key: str) -> None:
         raise typer.Exit(3)
     policies_toml.save_doc(doc)
     typer.secho(f"Unset {key}", fg="green")
+
+
+@config_app.command()
+def wizard(
+    classic: bool = typer.Option(
+        False, "--classic",
+        help="Use the classic prompt-based wizard instead of the TUI.",
+    ),
+    tui: bool = typer.Option(
+        False, "--tui",
+        help="Use the full-screen Textual TUI.",
+    ),
+) -> None:
+    """Open the interactive config editor (explicit form of bare `config`)."""
+    from steam_manager.cli import _config_entry
+    _config_entry.dispatch(classic=classic, tui=tui)
+
+
+@config_app.command()
+def path() -> None:
+    """Print the path of the user policy file."""
+    typer.echo(str(policies_toml.user_path()))
