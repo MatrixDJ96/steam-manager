@@ -220,7 +220,7 @@ side-effect imports.
 
 Shared CLI helpers (private to the cli/ layer):
 
-- **`_common.py`** — `ExitCode`, `USER_POLICY_PATH`, `steam_root()`,
+- **`_common.py`** — `ExitCode`, `steam_root()`,
   `discover_steam()`, `policy_paths()`, `backup_root()`, `scb_dir()`,
   `config_ui_mode()`, `scb_ui_mode()`, `iso_timestamp()`,
   `update_state_path()`. Honors the `STEAM_MANAGER_*` env-var overrides used
@@ -362,10 +362,10 @@ the build also keeps `--collect-submodules textual` as one. `textual.widgets`
 loads each widget class through a package `__getattr__` that imports
 `textual.widgets._<snake_name>`, which static analysis cannot follow; the
 package's `TYPE_CHECKING` block names the modules that define the widgets, and
-PyInstaller follows those imports without running them. Measured with
-PyInstaller 6.22.3, pyinstaller-hooks-contrib 2026.7, Textual 8.2.8 and Python
-3.14.7: a build without the flag bundles all 39 of them, and every screen and
-modal of both TUIs runs in it without an import error. It lacks the three
+PyInstaller follows those imports without running them. Measured 2026-12-16
+with PyInstaller 6.22.3, pyinstaller-hooks-contrib 2026.7, Textual 8.2.8 and
+Python 3.14.11: a build without the flag bundles all 39 of them, and both TUIs
+pass `scripts/smoke-tui.py` in it. It lacks the three
 modules the loader reaches under another name, `_tab`, `_tab_pane` and
 `_markdown_viewer` (for `Tab`, `TabPane` and `MarkdownViewer`), so a TUI that
 imports one of those widgets from `textual.widgets` would fail only in the

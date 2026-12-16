@@ -32,7 +32,9 @@ from steam_manager.io import discovery, localconfig_vdf
 from steam_manager.io import scopebuddy as scb_mod
 
 
-scopebuddy_app = typer.Typer(help="ScopeBuddy: observe + init of base configs.")
+scopebuddy_app = typer.Typer(
+    help="ScopeBuddy: dashboard (default on a terminal), observe, init of base configs."
+)
 
 
 @scopebuddy_app.callback(invoke_without_command=True)

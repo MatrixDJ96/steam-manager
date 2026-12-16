@@ -14,15 +14,7 @@ Dependency rules (see docs/ARCHITECTURE.md §7):
 """
 from __future__ import annotations
 
-from steam_manager.cli._common import (  # re-exports for callers/tests
-    ExitCode,
-    USER_POLICY_PATH,
-    backup_root,
-    iso_timestamp,
-    policy_paths,
-    steam_root,
-    update_state_path,
-)
+from steam_manager.cli._common import ExitCode
 from steam_manager.cli._rich import install_rich_click
 from steam_manager.cli.app import app
 

@@ -36,7 +36,7 @@ import typer
 from steam_manager.io import policies_toml
 
 config_app = typer.Typer(
-    help="Edit and inspect the user policy file (default: launch wizard).",
+    help="Edit and inspect the user policy file (default: open the TUI editor).",
     invoke_without_command=True,
     no_args_is_help=False,
 )

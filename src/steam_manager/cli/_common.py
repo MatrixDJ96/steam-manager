@@ -29,9 +29,6 @@ class ExitCode(IntEnum):
     WRITE_ERROR = 4
 
 
-USER_POLICY_PATH = Path.home() / ".config" / "steam-manager" / "policies.toml"
-
-
 def steam_root() -> Path | None:
     """Honor STEAM_MANAGER_STEAM_ROOT (used by tests + advanced users)."""
     override = os.environ.get("STEAM_MANAGER_STEAM_ROOT")

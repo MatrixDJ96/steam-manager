@@ -93,6 +93,7 @@ if [ "${STEAM_MANAGER_QUIET:-0}" != "1" ]; then
         *)
             warn "${INSTALL_DIR} is not on your PATH."
             warn "add this line to ~/.bashrc, ~/.zshrc, or ~/.profile:"
+            # shellcheck disable=SC2016  # $PATH is printed literally for the user to paste
             printf '\n    %sexport PATH="%s:$PATH"%s\n\n' "$BOLD" "$INSTALL_DIR" "$RESET"
             ;;
     esac

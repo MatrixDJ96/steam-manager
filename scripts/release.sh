@@ -2,10 +2,10 @@
 # steam-manager release publisher.
 #
 # Usage:
-#   ./scripts/release.sh v0.1.0 --notes-file notes.md
-#   ./scripts/release.sh v0.1.0 < notes.md
-#   ./scripts/release.sh v0.1.0 --notes-file notes.md --title "v0.1.0 — first stable release"
-#   ./scripts/release.sh v0.1.0 --notes-file notes.md --draft
+#   ./scripts/release.sh v1.1.0 --notes-file notes.md
+#   ./scripts/release.sh v1.1.0 < notes.md
+#   ./scripts/release.sh v1.1.0 --notes-file notes.md --title "v1.1.0 — bug-fix release"
+#   ./scripts/release.sh v1.1.0 --notes-file notes.md --draft
 #
 # Reads release notes from --notes-file (or stdin), appends a version-pinned
 # ## Install section so the copy-paste command on the release page installs
@@ -25,7 +25,7 @@ usage() {
 Usage: $0 <tag> [--title TITLE] [--notes-file PATH] [--draft]
 
 Required:
-  <tag>                 vMAJOR.MINOR.PATCH (e.g. v0.1.0) — optional -suffix accepted.
+  <tag>                 vMAJOR.MINOR.PATCH (e.g. v1.1.0) — optional -suffix accepted.
 
 Options:
   --title TITLE         Release title (default: <tag>).

@@ -319,10 +319,6 @@ def toggle_ignore(state: WizardState, appid: str) -> WizardState:
     return _fold(state, _ignore_change(state, appid, want))
 
 
-def effective_value(state: WizardState, key: str) -> Any:
-    return state.effective(key)
-
-
 def discard(state: WizardState) -> WizardState:
     """Drop all queued edits."""
     return replace(state, pending=())
