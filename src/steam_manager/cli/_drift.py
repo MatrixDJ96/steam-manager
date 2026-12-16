@@ -54,9 +54,10 @@ def compute_drift(
         install_path = str(app.install_path)
         section = policy.section_for_type(app_type)
 
-        if pol.compat_tool:
+        # None = not enforced; "" = enforce "cleared" (no mapping / no options).
+        if pol.compat_tool is not None:
             current_compat = config_vdf.get_compat_tool(ctx, app.appid)
-            if current_compat != pol.compat_tool:
+            if (current_compat or "") != pol.compat_tool:
                 changes.append({
                     "appid": app.appid, "name": app.name,
                     "compatdata_path": compatdata_path,
@@ -66,10 +67,10 @@ def compute_drift(
                     "section": section,
                 })
 
-        if pol.launch_options:
+        if pol.launch_options is not None:
             for user in targets:
                 current_launch = localconfig_vdf.get_launch_options(user, app.appid)
-                if current_launch != pol.launch_options:
+                if (current_launch or "") != pol.launch_options:
                     changes.append({
                         "appid": app.appid, "name": app.name,
                         "compatdata_path": compatdata_path,

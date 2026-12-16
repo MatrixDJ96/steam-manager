@@ -149,7 +149,7 @@ def _diff_col_min(changes: list[dict]) -> dict[str, int]:
     """Max display width per column across all changes, so every diff sub-table
     shares the same min-widths and the panels line up across sections."""
     def disp(v) -> int:
-        return len(str(v) if v is not None else "<none>")
+        return len(str(v) if v else "<none>")
     if not changes:
         return {"appid": 5, "name": 4, "from": 4, "to": 2}
     return {
@@ -171,8 +171,8 @@ def _diff_table(items: list[dict], col_min: dict[str, int]) -> Table:
     for c in items:
         # escape(): the From/To values are user data (launch options, shortcut
         # names) — a bracketed value must render literally, not as markup.
-        old = escape(str(c["old"])) if c["old"] is not None else "[dim]<none>[/dim]"
-        new = escape(str(c["new"])) if c["new"] is not None else "[dim]<none>[/dim]"
+        old = escape(str(c["old"])) if c["old"] else "[dim]<none>[/dim]"
+        new = escape(str(c["new"])) if c["new"] else "[dim]<none>[/dim]"
         t.add_row(link_cell(c.get("compatdata_path", ""), c["appid"]),
                   link_cell(c.get("install_path", ""), c["name"]), old, new)
     return t

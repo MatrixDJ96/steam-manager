@@ -52,7 +52,11 @@ launch_options = "scopebuddy -- %command%"
 ```
 
 An omitted field in a section means *do not enforce*: diff/apply ignore that
-field for matching apps, but they remain visible under `list`.
+field for matching apps, but they remain visible under `list`. An empty string
+(`launch_options = ""`, `compat_tool = ""`) enforces a cleared field: `apply`
+removes the app's launch options or its compat-tool mapping, so Steam's
+default applies. In `[overrides.<appid>]` it clears one field for one game
+while the other stays enforced.
 
 ## App-type mapping
 

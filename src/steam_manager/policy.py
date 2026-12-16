@@ -10,7 +10,7 @@ from steam_manager.models import PolicyError
 
 @dataclass
 class Policy:
-    """A policy may leave fields as None meaning 'don't enforce'."""
+    """None means 'don't enforce'; "" enforces a cleared field (Steam default)."""
     compat_tool: str | None = None
     launch_options: str | None = None
     ignore: bool = False

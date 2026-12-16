@@ -730,3 +730,28 @@ def test_no_matching_user_exits_3(env, monkeypatch, cmd):
     result = runner.invoke(cli.app, [cmd])
     assert result.exit_code == 3
     assert "No user matches" in result.output
+
+
+def test_empty_override_clears_the_field_on_apply(fake_steam, tmp_path, monkeypatch):
+    """`""` enforces "cleared": diff flags the set value, apply removes it."""
+    from steam_manager.io import config_vdf, discovery, localconfig_vdf
+    policy_file = tmp_path / "p.toml"
+    policy_file.write_text(
+        (Path(__file__).parent / "fixtures" / "policies_minimal.toml").read_text()
+        + '\n[overrides.111]\ncompat_tool = ""\nlaunch_options = ""\n')
+    monkeypatch.setenv("STEAM_MANAGER_STEAM_ROOT", str(fake_steam))
+    monkeypatch.setenv("STEAM_MANAGER_POLICY_PATHS", str(policy_file))
+    monkeypatch.setenv("STEAM_MANAGER_BACKUP_ROOT", str(tmp_path / "backups"))
+    monkeypatch.setenv("STEAM_MANAGER_FORCE", "1")
+
+    diff = runner.invoke(cli.app, ["diff", "--appid", "111"])
+    assert diff.exit_code == 1, diff.output
+    assert "<none>" in diff.output
+
+    result = runner.invoke(cli.app, ["apply", "--appid", "111"])
+    assert result.exit_code == 0, result.output
+    ctx = discovery.discover(steam_root=fake_steam)
+    user = next(u for u in discovery.list_users(ctx) if u.is_active)
+    assert config_vdf.get_compat_tool(ctx, "111") is None
+    assert localconfig_vdf.get_launch_options(user, "111") is None
+    assert runner.invoke(cli.app, ["diff", "--appid", "111"]).exit_code == 0

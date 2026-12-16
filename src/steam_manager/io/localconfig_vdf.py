@@ -58,11 +58,15 @@ def get_launch_options(user: SteamUser, appid: str) -> str | None:
 
 
 def set_launch_options(user: SteamUser, appid: str, opts: str) -> None:
+    """Set the app's LaunchOptions; an empty string removes the key."""
     data, apps = _load_apps_section(user)
     entry = apps.get(appid)
     if not isinstance(entry, dict):
         entry = {}
-    entry["LaunchOptions"] = opts
+    if opts:
+        entry["LaunchOptions"] = opts
+    else:
+        entry.pop("LaunchOptions", None)
     apps[appid] = entry
     _atomic_write_vdf(_localconfig_path(user), data)
 

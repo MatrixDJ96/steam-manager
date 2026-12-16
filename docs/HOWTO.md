@@ -187,10 +187,18 @@ the last 10 archives (override via `[general] max_backups`).
 
 ## Reset one specific AppID to Steam defaults
 
-There is no built-in single-AppID reset: `clear` wipes every app, and an
-empty-string override (`compat_tool = ""`, `launch_options = ""`) enforces
-nothing, so `apply --appid <id>` reports no changes and leaves the current
-values in place.
+`clear` wipes every app; for one AppID, enforce empty values in its override
+and apply it:
+
+```bash
+steam-manager config set overrides.2183900.compat_tool ""
+steam-manager config set overrides.2183900.launch_options ""
+steam-manager apply --appid 2183900
+```
+
+An empty string enforces a cleared field: `apply` removes the compat-tool
+mapping and the launch options, so Steam's defaults apply. Set only one of the
+two to clear that field while the section default still drives the other.
 
 ## Operate on a single Steam user account
 

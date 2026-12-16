@@ -63,7 +63,12 @@ def get_compat_tool(ctx: SteamContext, appid: str) -> str | None:
 
 
 def set_compat_tool(ctx: SteamContext, appid: str, name: str) -> None:
+    """Map `appid` to compat tool `name`; an empty name removes the mapping."""
     data, mapping = _load_compat_map(ctx)
+    if not name:
+        if mapping.pop(appid, None) is not None:
+            _atomic_write_vdf(_config_vdf_path(ctx), data)
+        return
     existing = mapping.get(appid, {})
     if not isinstance(existing, dict):
         existing = {}
