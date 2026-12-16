@@ -719,8 +719,9 @@ def test_scb_observe_does_not_count_missing_as_active(fake_steam, tmp_path, monk
                        str(Path(__file__).parent / "fixtures" / "policies_minimal.toml"))
     monkeypatch.setenv("STEAM_MANAGER_SCB_DIR", str(tmp_path / "scb"))  # no confs
 
+    import re
     result = runner.invoke(cli.app, ["scb", "observe"])
-    assert "0 active, 1 missing" in result.stdout
+    assert "0 active, 1 missing" in re.sub(r"\x1b\[[0-9;]*m", "", result.stdout)
 
 
 @pytest.mark.parametrize("cmd", ["diff", "apply"])
@@ -759,6 +760,8 @@ def test_empty_override_clears_the_field_on_apply(fake_steam, tmp_path, monkeypa
 
 def test_config_flags_fit_the_help_column(monkeypatch, capsys):
     """`--classic/--no-classic` overflowed the 14-column first help column."""
+    import re
     _run_main(monkeypatch, "config", "--help")
-    out = capsys.readouterr().out
+    # CI forces colour: strip the ANSI styles before matching text.
+    out = re.sub(r"\x1b\[[0-9;]*m", "", capsys.readouterr().out)
     assert "--classic " in out and "--tui " in out and "--no-" not in out
