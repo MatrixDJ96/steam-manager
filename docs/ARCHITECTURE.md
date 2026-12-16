@@ -240,8 +240,8 @@ Shared CLI helpers (private to the cli/ layer):
   to show a preview before extracting.
 - **`_steam_guard.py`** — `check_steam_closed(force)`: exits with
   `STEAM_RUNNING` when Steam is alive and `--force` isn't set.
-- **`_update_check.py`** — the passive newer-release notifier: fired from the
-  Click result callback, 24h JSON cache, single 2s-timeout GitHub call,
+- **`_update_check.py`** — the passive newer-release notifier: fired by
+  `main()` after a command exits 0 or 1, 24h JSON cache, single 2s-timeout GitHub call,
   stderr-only banner; active only in the frozen binary and disabled by
   `STEAM_MANAGER_NO_UPDATE_NOTIFIER`.
 - **`_appinfo.py`** — `appinfo_types()` (cached per Steam root through an

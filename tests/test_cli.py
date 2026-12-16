@@ -636,3 +636,31 @@ def test_diff_application_no_drift_when_section_empty(fake_steam, monkeypatch):
     result = runner.invoke(cli.app, ["diff"])
     # 222 must show no drift (no field enforced)
     assert "222" not in result.stdout
+
+
+def _run_main(monkeypatch, *args):
+    """Run the real entry point (rich-click install included); return the exit code."""
+    import sys
+    monkeypatch.setattr(sys, "argv", ["steam-manager", *args])
+    with pytest.raises(SystemExit) as exc:
+        cli.main()
+    return exc.value.code
+
+
+@pytest.mark.parametrize("args, fired", [
+    (["list"], True),              # ends in typer.Exit(OK)
+    (["config", "path"], True),    # returns normally
+    (["open", "nonexistent"], False),  # exit 3: no notifier on an error
+])
+def test_main_runs_update_hook_after_ok_and_drift_only(env, monkeypatch, args, fired):
+    from steam_manager.cli import _update_check
+    seen = []
+    monkeypatch.setattr(_update_check, "run_post_command_hook", seen.append)
+    _run_main(monkeypatch, *args)
+    assert bool(seen) is fired
+
+
+def test_main_help_renders(monkeypatch, capsys):
+    """Guards the rich-click install: a broken __class__ swap fails here."""
+    assert _run_main(monkeypatch, "--help") == 0
+    assert "Inspect" in capsys.readouterr().out

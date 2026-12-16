@@ -60,20 +60,20 @@ app.add_typer(shortcuts_app, name="sct", hidden=True)
 def main() -> None:
     """Entry point. Installs rich-click formatting then dispatches the CLI.
 
-    A `result_callback` runs the passive update notifier after a command
-    returns; Click skips it when the command ends in `typer.Exit` (any code)
-    or raises. Skipping on an uncaught exception is desired: don't spam a
-    notifier when the user has a real problem.
+    Standalone Click always ends in SystemExit. The passive update notifier
+    runs after exit code 0 (OK) or 1 (DRIFT, also Ctrl-C's Abort), never after
+    an error code or an uncaught exception: don't spam a notifier when the
+    user has a real problem.
     """
     import sys
+
     click_app = install_rich_click(app)
-
-    @click_app.result_callback()
-    def _post_dispatch(result, **kwargs):
-        from steam_manager.cli._update_check import run_post_command_hook
-        # Best-effort: first non-flag arg from argv is the invoked sub-command.
-        invoked = next((a for a in sys.argv[1:] if not a.startswith("-")), None)
-        run_post_command_hook(invoked)
-        return result
-
-    click_app()
+    try:
+        click_app()
+    except SystemExit as exc:
+        if exc.code in (None, ExitCode.OK, ExitCode.DRIFT):
+            from steam_manager.cli._update_check import run_post_command_hook
+            # Best-effort: first non-flag arg from argv is the invoked sub-command.
+            invoked = next((a for a in sys.argv[1:] if not a.startswith("-")), None)
+            run_post_command_hook(invoked)
+        raise
